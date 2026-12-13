@@ -1,0 +1,5 @@
+# Pinned for compatibility across macOS (Apple Silicon) and Windows 11.
+# Python 3.10 - 3.12 recommended (mediapipe does not support 3.13 yet).
+opencv-python==4.10.0.84
+mediapipe==0.10.21
+numpy==1.26.4
