@@ -70,7 +70,7 @@ def draw_hud(
     lines = [
         f"FPS {fps:5.1f}   hands {hands}   filter {filter_name}",
         f"mirror {'on' if mirror else 'off'}",
-        "q quit | 1 grey 2 colour | f filter | m mirror | h overlay",
+        "q quit | 1 grey 2 rainbow | t/clap toggle | f filter | m mirror | h overlay",
     ]
     for i, line in enumerate(lines):
         draw_text(

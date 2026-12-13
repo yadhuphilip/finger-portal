@@ -86,6 +86,16 @@ def vivid(img: np.ndarray) -> np.ndarray:
     return cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
 
 
+def rainbow(img: np.ndarray) -> np.ndarray:
+    """Map brightness to a full-spectrum rainbow (colour mode)."""
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    hsv = np.empty_like(img)
+    hsv[..., 0] = (gray.astype(np.uint16) * 179 // 255).astype(np.uint8)
+    hsv[..., 1] = 255
+    hsv[..., 2] = np.clip(gray.astype(np.float32) * 0.8 + 60, 0, 255).astype(np.uint8)
+    return cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+
 FILTERS: "OrderedDict[str, FilterFn]" = OrderedDict(
     [
         ("none", none),
@@ -95,14 +105,15 @@ FILTERS: "OrderedDict[str, FilterFn]" = OrderedDict(
         ("cool", cool),
         ("warm", warm),
         ("vivid", vivid),
+        ("rainbow", rainbow),
         ("cartoon", cartoon),
         ("edges", edges),
     ]
 )
 FILTER_ORDER: list[str] = list(FILTERS)
 
-# Numeric shortcuts: 1 = grey, 2 = colourful.
-FILTER_ALIASES: dict[str, str] = {"1": "grayscale", "2": "vivid"}
+# Numeric shortcuts: 1 = grey, 2 = colour (rainbow).
+FILTER_ALIASES: dict[str, str] = {"1": "grayscale", "2": "rainbow"}
 
 
 def next_filter(name: str) -> str:

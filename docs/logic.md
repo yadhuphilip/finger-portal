@@ -4,8 +4,9 @@
 
 - Webcam frames (BGR `numpy.uint8` arrays), mirrored by default.
 - CLI options: see the table at the end.
-- Keyboard during run: `1` grey, `2` colour, `f` cycle filter, `m` mirror,
-  `h` overlay, `q`/`Esc` quit.
+- Keyboard during run: `1` grey, `2` rainbow, `t` toggle grey/rainbow,
+  `f` cycle filter, `m` mirror, `h` overlay, `q`/`Esc` quit.
+- Gesture: clap both palms together to toggle grey/rainbow (`--no-clap` off).
 
 ## Hand landmarks
 
@@ -14,6 +15,8 @@ For each hand it returns:
 
 - `thumb`: landmark 4, converted to pixels.
 - `index`: landmark 8, converted to pixels.
+- `palm`: midpoint of wrist (0) and middle MCP (9), in pixels.
+- `span`: wrist-to-middle-MCP distance in pixels (hand size for clap scaling).
 - `handedness` label and confidence.
 
 Coordinates are clamped to `[0, width-1] x [0, height-1]`.
@@ -56,12 +59,27 @@ Per portal key (`"portal"`), with a timestamp per frame:
 
 State is dropped for a portal when no hands are visible.
 
+## Clap toggle (`ClapDetector`)
+
+Inputs per frame: list of `(palm_center, hand_span)` for detected hands and a
+timestamp.
+
+1. Fewer than two hands: no clap; re-arm the detector.
+2. `ratio = palm_distance / max(avg_span, 1)`.
+3. If `ratio > release_ratio` (1.6), re-arm.
+4. If armed, `ratio < close_ratio` (0.9) and cooldown (0.4 s) elapsed: fire
+   once, disarm, record the time.
+
+A clap toggles the filter: `grayscale` → `rainbow`, otherwise → `grayscale`.
+`t` performs the same toggle manually.
+
 ## Filters
 
 `FILTERS` is an ordered registry: `none`, `grayscale`, `sepia`, `invert`,
-`cool`, `warm`, `vivid`, `cartoon`, `edges`.
+`cool`, `warm`, `vivid`, `rainbow`, `cartoon`, `edges`.
 
-- `1` maps to `grayscale`, `2` maps to `vivid` (`FILTER_ALIASES`).
+- `rainbow` maps brightness to hue (HSV, full saturation) for colour mode.
+- `1` maps to `grayscale`, `2` maps to `rainbow` (`FILTER_ALIASES`).
 - `f` cycles the registry order.
 - `--filter` accepts a name or `1`/`2`.
 
@@ -88,6 +106,8 @@ Pixels outside the polygon mask are exactly the original pixels.
 | Minimum size larger than frame | Clamped to the full frame |
 | Corner radius larger than ROI | Clamped to half the ROI side |
 | Two hands with same handedness | Still merged into one polygon |
+| Clap held together | Fires once; must separate to fire again |
+| Clap during cooldown | Ignored |
 | dt <= 0 (duplicate timestamp) | Filter returns its previous value |
 
 ## Defaults
@@ -103,5 +123,6 @@ Pixels outside the polygon mask are exactly the original pixels.
 | `--min-cutoff` | `0.8` |
 | `--beta` | `0.008` |
 | `--deadband` | `2.0` |
+| Clap toggle | on (`--no-clap` to disable) |
 | Mirror | on (`--no-mirror` to disable) |
 | Overlay | on (`--no-overlay` to disable) |

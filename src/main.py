@@ -10,6 +10,7 @@ import cv2
 
 from .camera import Camera, probe_cameras
 from .filters import FILTER_ALIASES, FILTER_ORDER, apply_to_portal, next_filter
+from .gestures import ClapDetector
 from .hand_tracking import HandTracker
 from .portal import PortalSmoother
 from .ui import draw_hud, draw_portal
@@ -29,7 +30,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default="grayscale",
         metavar="FILTER",
         help=(
-            "initial filter: 1 (grey), 2 (colour) or one of "
+            "initial filter: 1 (grey), 2 (rainbow colour) or one of "
             f"{', '.join(FILTER_ORDER)}"
         ),
     )
@@ -63,6 +64,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=float,
         default=2.0,
         help="ignore fingertip movement below this many pixels",
+    )
+    parser.add_argument(
+        "--no-clap",
+        action="store_true",
+        help="disable clap-to-toggle between grey and rainbow",
     )
     parser.add_argument(
         "--no-mirror",
@@ -107,6 +113,7 @@ def run(args: argparse.Namespace) -> int:
         deadband=args.deadband,
         min_size=args.min_portal,
     )
+    clap_detector = ClapDetector()
 
     fps = 0.0
     last_time = time.perf_counter()
@@ -124,6 +131,13 @@ def run(args: argparse.Namespace) -> int:
 
             hands = tracker.process(frame)
             frame_h, frame_w = frame.shape[:2]
+            now = time.perf_counter()
+
+            # Clap once to toggle grey <-> rainbow.
+            if not args.no_clap and clap_detector.update(
+                [(hand.palm, hand.span) for hand in hands], now
+            ):
+                filter_name = "grayscale" if filter_name == "rainbow" else "rainbow"
 
             # One big portal: every thumb/index tip from both hands is a
             # polygon vertex, so the shape follows the fingertips.
@@ -144,7 +158,6 @@ def run(args: argparse.Namespace) -> int:
             else:
                 smoother.forget("portal")
 
-            now = time.perf_counter()
             delta = max(now - last_time, 1e-6)
             last_time = now
             fps = (1.0 / delta) if fps == 0.0 else (0.9 * fps + 0.1 * (1.0 / delta))
@@ -159,7 +172,9 @@ def run(args: argparse.Namespace) -> int:
             if key == ord("1"):
                 filter_name = "grayscale"
             elif key == ord("2"):
-                filter_name = "vivid"
+                filter_name = "rainbow"
+            elif key == ord("t"):
+                filter_name = "grayscale" if filter_name == "rainbow" else "rainbow"
             elif key == ord("f"):
                 filter_name = next_filter(filter_name)
             elif key == ord("m"):

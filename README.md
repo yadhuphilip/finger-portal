@@ -30,8 +30,10 @@ calls. Custom code owns the geometry, smoothing, filters, masking, and UI.
 - Live built-in camera feed on macOS and Windows 11.
 - One 4-point portal polygon spanning both hands (rectangle for one hand).
 - Adaptive smoothing (One Euro filter + deadband) for a stable shape.
-- Filters: greyscale, vivid colour, sepia, invert, cool, warm, cartoon, edges.
-- Keyboard shortcuts: `1` grey, `2` colour, `f` cycle, `m` mirror, `h` overlay.
+- Clap once to toggle between greyscale and rainbow colour mode.
+- Filters: greyscale, rainbow, sepia, invert, cool, warm, vivid, cartoon, edges.
+- Keyboard shortcuts: `1` grey, `2` rainbow, `t`/clap toggle, `f` cycle,
+  `m` mirror, `h` overlay.
 - Fully isolated `.venv`; no global installs.
 
 ## Requirements
@@ -76,8 +78,9 @@ Common flags:
 
 | Flag | Default | Purpose |
 | --- | --- | --- |
-| `--filter` | `grayscale` | Filter name or `1` (grey) / `2` (colour) |
+| `--filter` | `grayscale` | Filter name or `1` (grey) / `2` (rainbow) |
 | `--camera` | `0` | Camera index |
+| `--no-clap` | off | Disable clap-to-toggle |
 | `--min-cutoff` | `0.8` | Lower = more stable at rest |
 | `--beta` | `0.008` | Higher = follows fast movement more closely |
 | `--deadband` | `2.0` | Ignore jitter below this many pixels |
@@ -89,7 +92,8 @@ See `docs/logic.md` for all defaults and edge cases.
 
 1. Capture a webcam frame and detect hand landmarks.
 2. Take thumb/index tips from all hands, order them into a polygon, and smooth.
-3. Mask the polygon, apply the filter inside it, and draw the overlay.
+3. Clap both palms together to toggle grey/rainbow, then mask the polygon and
+   apply the filter inside it.
 
 Details live in `docs/architecture.md` and `docs/logic.md`.
 

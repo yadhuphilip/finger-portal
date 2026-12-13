@@ -37,8 +37,8 @@ class FilterTests(unittest.TestCase):
 
     def test_numeric_aliases(self):
         self.assertEqual(FILTER_ALIASES["1"], "grayscale")
-        self.assertEqual(FILTER_ALIASES["2"], "vivid")
-        self.assertIn("vivid", FILTERS)
+        self.assertEqual(FILTER_ALIASES["2"], "rainbow")
+        self.assertIn("rainbow", FILTERS)
 
     def test_rounded_mask_shape_and_clamped_radius(self):
         mask = rounded_rect_mask((5, 5), 50)
